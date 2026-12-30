@@ -34,7 +34,7 @@ This is why `get_quote`, `get_kline_serial`, `get_account`, `get_position`, `get
 
 ## Practical Rules
 
-1. Call `get_*` once, keep the returned reference, then loop on `api.wait_update()`.
+1. For streaming quotes, serials and account objects, keep the returned reference and drive `api.wait_update()` while monitoring. A one-shot read may finish as soon as the required fields are available.
 2. Use `api.is_changing(obj)` or `api.is_changing(obj, field)` to gate work.
 3. Do not recreate quotes, K-line serials, or account objects inside the loop.
 4. Do not call `sleep()` to "wait for TqSdk". If you need progress, keep the update loop running.
@@ -113,9 +113,17 @@ Use this reference together with [simulation-and-backtest.md](simulation-and-bac
 If the user is already writing async TqSdk code, prefer `register_update_notify()` instead of inventing callbacks.
 
 ```python
-async with api.register_update_notify(quote) as update_chan:
-    async for _ in update_chan:
-        print(quote.last_price)
+async def watch_quote(api, quote):
+    async with api.register_update_notify(quote) as updates:
+        async for _ in updates:
+            if api.is_changing(quote, "last_price"):
+                print(quote.datetime, quote.last_price)
+
+
+# 在已有的同步 API 会话中启动任务，并由外层循环推进。
+api.create_task(watch_quote(api, quote))
+while True:
+    api.wait_update()
 ```
 
 This still depends on the outer program continuing to drive the API.

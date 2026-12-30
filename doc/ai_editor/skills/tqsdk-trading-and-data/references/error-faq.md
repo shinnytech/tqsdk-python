@@ -16,7 +16,6 @@
 - `TargetPosTask` does not act
 - `TargetPosTask` and minimum open volume contracts
 - Multi-account errors
-- Multi-strategy setup errors
 - `offset` errors
 - Stock and futures mixed up
 - `wait_update()` blocks too long
@@ -64,6 +63,7 @@ Typical causes:
 - the user mixed `TargetPosTask` with manual `insert_order()` on the same symbol
 - the user created another `TargetPosTask` for the same account and symbol with different parameters
 - the task was canceled or already finished
+- the contract is outside its trading session. Keep driving the API and check the contract's trading hours and quote timestamp before diagnosing a missing order.
 
 Relevant messages:
 
@@ -83,7 +83,7 @@ Fix:
 - if approximate completion is acceptable, create the task with `support_open_min_volume=True`
 - judge completion with `abs(position.pos - target_volume) < quote.open_min_limit_order_volume`
 - if `min_volume` and `max_volume` are used, both must be at least `quote.open_min_limit_order_volume`
-- if the same account and symbol already has a `TargetPosTask`, cancel it before recreating it with a different `support_open_min_volume` value
+- if the same account and symbol already has a `TargetPosTask`, call `cancel()` and keep driving `wait_update()` until `is_finished()` before recreating it with a different `support_open_min_volume` value
 
 ## Multi-Account Error: "需要指定账户实例 account"
 

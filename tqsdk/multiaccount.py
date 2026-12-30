@@ -5,7 +5,7 @@ __author__ = 'Hong Yan'
 
 from typing import List, Union, Optional, TYPE_CHECKING
 
-from shinny_structlog import ShinnyLoggerAdapter
+from tqsdk._structlog import ShinnyLoggerAdapter
 
 if TYPE_CHECKING:
     from tqsdk.api import UnionTradeable

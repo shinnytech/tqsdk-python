@@ -12,6 +12,7 @@
 ## Table Of Contents
 
 - Manual orders
+- Exchange combination orders and rolls
 - Cancel orders
 - When to use manual orders
 - `TargetPosTask`
@@ -76,6 +77,20 @@ Advanced order modes:
 
 Do not recommend advanced combinations unless the exchange and contract class support them.
 
+## Exchange Combination Orders And Rolls
+
+Use the exchange-listed combination symbol and its quoted spread for a spread limit order. Confirm the leg order from the listing. Local `TqSim` does not match exchange combinations.
+
+- **DCE and CZCE futures rolls (3.10.5+).** Pass `is_swap_order=True` to `insert_order`. The first leg uses the supplied `direction` and `offset`. The second leg has the opposite direction and offset. Read `order.is_swap_order` from the server's order report. Check filled volume separately.
+- **SHFE and INE combination arbitrage (3.10.2+).** Use `offset` for the first leg and `offset_leg2` for the second when specifying its open/close instruction. This requires a trading gateway that reports support for these combination orders.
+
+For a listed DCE or CZCE calendar spread A&B, both long-position rolls use the same symbol.
+
+| Existing long | Desired long | First-leg direction | First-leg offset | Second-leg action |
+| --- | --- | --- | --- | --- |
+| A | B | `SELL` | `CLOSE` | Buy B to open |
+| B | A | `BUY` | `OPEN` | Sell B to close |
+
 ## Cancel Orders: `cancel_order`
 
 ```python
@@ -122,12 +137,14 @@ Rules:
 - create one `TargetPosTask` per account and symbol
 - keep calling `wait_update()` after `set_target_volume()`
 - do not mix `TargetPosTask` and manual `insert_order()` on the same symbol
-- if you need a different `price`, `offset_priority`, `min_volume`, or `max_volume`, cancel the old task before creating a new one
+- To change construction parameters such as `price`, `offset_priority`, `min_volume` or `max_volume`, call `cancel()` and drive `wait_update()` until `is_finished()` returns `True`. Then construct the replacement task.
 - by default, `TargetPosTask` rejects contracts whose `quote.open_min_market_order_volume` or `quote.open_min_limit_order_volume` is greater than 1
+
+盘前设置目标后，程序需要继续驱动 `wait_update()` 并接收行情。任务会等待该合约的交易时段，并取等待期间最新的目标手数。判断是否达到目标看 `position.pos`。确认本次是否实际成交，看委托对应的成交记录。`is_finished()` 用于判断任务的生命周期。
 
 Useful parameters:
 
-- `price`: `"ACTIVE"`, `"PASSIVE"`, or a custom price function
+- `price="ACTIVE"` uses the opposite best quote (buy at ask, sell at bid). `price="PASSIVE"` queues on the same side (buy at bid, sell at ask). A custom price function is also supported.
 - `offset_priority`
 - `min_volume` and `max_volume` for split execution
 - `account` in multi-account mode
@@ -136,7 +153,7 @@ Useful parameters:
 Useful lifecycle APIs:
 
 - `target_pos.cancel()`
-- `target_pos.is_finished()`
+- `target_pos.is_finished()` reports that the task has ended. A running task can reach a target and remain ready for another one.
 
 ## `TargetPosTask` With Exchange Minimum Open Volume
 
@@ -148,7 +165,7 @@ Important limits:
 - if split execution is enabled, both `min_volume` and `max_volume` must be at least `quote.open_min_limit_order_volume`
 - when the remaining opening chase volume is below `quote.open_min_limit_order_volume`, that opening chase stops instead of sending another order
 - if the task can only open positions and the calculated opening size is already below `quote.open_min_limit_order_volume`, no order is sent and the task ends
-- `support_open_min_volume` is part of the singleton construction parameters; cancel the old task before recreating the same account and symbol with a different value
+- Changing `support_open_min_volume` requires the same cancel-and-wait sequence as changing `price`.
 - `TargetPosScheduler` passes `support_open_min_volume`, `min_volume`, and `max_volume` through to `TargetPosTask`, so these same limits apply to scheduled execution
 - direct `Twap` has its own `support_open_min_volume` parameter and checks `min_volume_each_order` against `quote.open_min_limit_order_volume`
 

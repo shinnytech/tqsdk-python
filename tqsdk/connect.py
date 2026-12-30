@@ -19,7 +19,7 @@ import psutil
 import websockets
 import websockets.exceptions
 from packaging import version
-from shinny_structlog import ShinnyLoggerAdapter
+from tqsdk._structlog import ShinnyLoggerAdapter
 
 from tqsdk import translator
 from tqsdk.datetime import _cst_now

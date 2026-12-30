@@ -2,10 +2,17 @@
 
 版本变更
 =============================
+3.10.7 (2026/12/29)
+
+* 修复: TqSdk 日志模块不再影响 Python 全局 ``logging`` 配置，并内置 ``shinny_structlog``，无需单独安装
+* docs: 补充结算单查询和本地解析示例，将行情教程中的 K 线序列上限更正为 10000 根
+* docs: 更新天勤技能包的中文使用指引、专业版和企业版购买说明及相关权限提示
+
+
 3.10.6 (2026/11/25)
 
 * 新增: :py:meth:`~tqsdk.TqApi.get_settlement_info` 支持使用 :py:class:`~tqsdk.TqAccount` 查询期货结算单，须通过 ``trading_day`` 指定交易日（YYYYMMDD）
-* 新增: ``tqsdk.lib.parse_settlement_info`` 支持从结算单文本中解析资金、持仓和成交信息
+* 新增: :py:func:`tqsdk.lib.parse_settlement_info` 支持从结算单文本中解析资金、持仓和成交信息
 * docs: 补充 :py:meth:`~tqsdk.TqApi.insert_order` 的组合多仓双向移仓示例
 
 

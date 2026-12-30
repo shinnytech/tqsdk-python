@@ -108,6 +108,8 @@ Prefer the `pos_*` fields in explanations unless the user explicitly needs the b
 | `exchange_order_id` | exchange order id |
 | `direction` | `BUY` or `SELL` |
 | `offset` | `OPEN`, `CLOSE`, `CLOSETODAY` |
+| `offset_leg2` | second-leg open/close instruction for SHFE/INE combination arbitrage |
+| `is_swap_order` | exchange roll flag from the server's order report (3.10.5+) |
 | `volume_orign` | original order size |
 | `volume_left` | unfilled size |
 | `limit_price` | order limit price |

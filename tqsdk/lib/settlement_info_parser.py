@@ -153,22 +153,31 @@ def _parse_table_row(
 
 
 def parse_settlement_info(settlement_info: str) -> Dict[str, Any]:
-    """Parse a textual settlement statement returned by ``get_settlement_info``.
+    """解析 :py:meth:`~tqsdk.TqApi.get_settlement_info` 返回的结算单原文。
 
     Args:
-        settlement_info: The original settlement statement string.
+        settlement_info (str): 结算单原文。
 
     Returns:
-        A dictionary containing statement metadata, one account summary, a
-        list of trades and a list of summarized positions.  Every value read
-        from the statement is a stripped string.  A missing account field is
-        ``None`` and an absent business table is represented by an empty list.
-        An empty or whitespace-only statement returns an empty dictionary.
+        dict: 包含交易日等基本信息、账户资金 ``account``、成交列表 ``trades`` 和持仓汇总列表 ``positions``。
+        从原文读取的值均为去除首尾空白的字符串。缺少的资金字段为 ``None``，缺少的成交或持仓表为空列表。
+        原文为空或只有空白字符时返回空字典。
 
     Raises:
-        TypeError: If ``settlement_info`` is not a string.
-        SettlementInfoParseError: If required metadata is missing or a row in
-            a supported table is malformed.
+        TypeError: 输入的结算单原文必须是字符串。
+
+        SettlementInfoParseError: 缺少必要的结算单信息，或成交、持仓表的数据行格式有误。
+
+    Example::
+
+        from pathlib import Path
+        from tqsdk.lib import parse_settlement_info
+
+        # 从已保存的 UTF-8 结算单中读取客户权益
+        raw = Path("结算单.txt").read_text(encoding="utf-8")
+        statement = parse_settlement_info(raw)
+        if statement:
+            print("客户权益", statement["account"]["client_equity"])
     """
     if not isinstance(settlement_info, str):
         raise TypeError("settlement_info 参数必须是 str")

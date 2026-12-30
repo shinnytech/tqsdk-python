@@ -32,3 +32,8 @@ tqsdk.TargetPosScheduler - 基于时间维度的目标持仓工具
 ==================================================================
 .. autoclass:: tqsdk.TargetPosScheduler
     :members:
+
+
+结算单解析
+==================================================================
+.. autofunction:: tqsdk.lib.parse_settlement_info
