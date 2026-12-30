@@ -7,7 +7,7 @@ import sys
 from logging import Logger
 from typing import Any, TYPE_CHECKING, Union
 
-from shinny_structlog import ShinnyLoggerAdapter
+from tqsdk._structlog import ShinnyLoggerAdapter
 
 if TYPE_CHECKING:
     from tqsdk.api import TqApi

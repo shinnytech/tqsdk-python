@@ -16,7 +16,7 @@ Preserve an explicit user choice. Service authentication (`TqAuth`) and a broker
 | --- | --- | --- | --- | --- |
 | `TqApi(auth=TqAuth(...))` | Data access or disposable examples | Defaults to futures-style local sim | Yes | If no explicit account is given, TqSdk creates `TqSim()` |
 | `TqSim()` | Local simulation, strategy development, futures backtest | Futures | Usually yes for data | Local simulated account |
-| `TqKq()` | Quick simulated trading that should match Quick clients | Futures | Yes | Remote simulated account in the Quick ecosystem |
+| `TqKq()` | Quick simulated trading that should match Quick clients | Futures and options, including SSE/SZSE ETF options from 3.10.5 | Yes | ETF options require securities permissions and use futures-style `offset` |
 | `TqAccount(...)` | Broker live trading | Futures | Yes | Real trading account |
 | `TqSimStock()` | Local stock simulation or stock backtest | Stock | Usually yes for data | Stock-only simulated account |
 | `TqKqStock()` | Quick stock simulation | Stock | Yes | Remote stock sim |
@@ -39,7 +39,7 @@ Do not lead with these unless the user needs that exact connectivity.
 ### `TqSim` vs `TqKq`
 
 - `TqSim` is local and disposable.
-- `TqKq` is Quick simulation tied to the user's Quick account.
+- `TqKq()` selects the main Quick simulation account. With auxiliary-account permission, `TqKq(number=1)` through `TqKq(number=99)` select independent accounts viewable in the Quick Professional client.
 - If the user expects account data to appear in official Quick clients, use `TqKq`, not `TqSim`.
 
 ### `TqSimStock` vs `TqKqStock`

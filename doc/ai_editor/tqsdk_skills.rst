@@ -88,6 +88,10 @@ Skills 有什么用
   例如：
   “请用 TqSdk 登录后获取账户权益、可用资金、某个合约的持仓，以及当日全部委托和成交记录。”
 
+* **查询或解析期货结算单**
+
+  “我有一份期货结算单文本，请用 TqSdk 提取客户权益、成交记录和持仓汇总。”
+
 * **试算保证金和风险度**
 
   例如：
@@ -115,11 +119,12 @@ Skills 有什么用
 * ``scripts/check_environment.py``: 只读检查当前解释器、TqSdk 版本和导入路径，不联网、不安装、不连接账户。
 * ``references/environment-setup.md``: 缺少 TqSdk 时的安装流程，以及虚拟环境、版本约束和导入错误排查。
 * ``references/market-data.md``: 行情、K 线、Tick、合约发现和历史下载。
-* ``references/accounts-and-trading.md``: 登录、资金、持仓、委托、成交、下单和撤单。
+* ``references/accounts-and-trading.md``: 资金、持仓、委托、成交和期货结算单查询与解析。
 * ``references/scenario-and-margin.md``: :py:class:`TqScenario <tqsdk.TqScenario>`、实盘保证金率、保证金试算和风险度试算。
 * ``references/simulation-and-backtest.md``: :py:class:`TqSim <tqsdk.TqSim>`、:py:class:`TqKq <tqsdk.TqKq>` 和回测。
 * ``references/example-map.md``: 仓库内示例文件索引。
-* 其他专题参考：更新循环、账户类型、字段含义、下单与目标持仓、常见错误。``SKILL.md`` 中提供完整索引。
+* ``references/order-functions-and-position-tools.md`` 涵盖下单、撤单、交易所组合移仓与目标持仓。
+* 其他专题参考：更新循环、账户类型、字段含义和常见错误。``SKILL.md`` 中提供完整索引。
 
 如何给其他 AI 使用
 ===================
@@ -132,18 +137,19 @@ Skills 有什么用
 3. 将整个目录复制到目标 AI 的 skills 目录或导入入口中。
 4. 让目标 AI 先读取 ``SKILL.md``，再按需读取 ``references/`` 中的参考文件。
 
-方式二：目标 AI 不支持直接导入 skill
+方式二：在 DeepSeek 等聊天工具中使用
 ----------------------------------------
 
-1. 下载并解压压缩包。
-2. 将整个 ``tqsdk-trading-and-data/`` 文件夹作为附件、工作区目录或额外上下文提供给目标 AI。
-3. 在提示词中明确要求：
+能读取整个技能包时，把文件交给 AI，让它从 ``SKILL.md`` 按任务选择专题。如果当前工具只接受文本或单个文件，在本地解压后，依次粘贴入口和相关专题即可。例如，导出分钟线时用 ``references/market-data.md``，解析已有结算单时用 ``references/accounts-and-trading.md``。
 
-   * 先阅读 ``SKILL.md``。
-   * 涉及行情与历史数据时读取 ``references/market-data.md``。
-   * 涉及账户、持仓、委托、成交和交易时读取 ``references/accounts-and-trading.md``。
-   * 涉及 :py:class:`TqScenario <tqsdk.TqScenario>`、保证金率、保证金占用或风险度试算时读取 ``references/scenario-and-margin.md``。
-   * 涉及回测或模拟环境时读取 ``references/simulation-and-backtest.md``。
+下面是一条可以配合附件使用的提示词：
+
+.. code-block:: text
+
+   请根据我提供的 SKILL.md 和 market-data.md，用 TqSdk 把螺纹钢主连最近 200 根已收盘的 1 分钟 K 线导出到 CSV。
+   我会在自己的电脑运行。请给我完整的 Python 脚本，并说明如何核对文件中的行数和时间范围。
+
+在接入 DeepSeek 的本地编程工具中，如果 AI 已有项目文件和终端权限，可以直接让它使用项目解释器运行、核对 CSV 并报告实际结果。
 
 方式三：在 ChatGPT 的 Codex 中使用
 ----------------------------------------

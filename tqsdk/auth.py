@@ -3,12 +3,11 @@
 __author__ = 'yanqiong'
 
 import json
-import logging
 import os
 
 import jwt
 import requests
-from shinny_structlog import ShinnyLoggerAdapter
+from tqsdk._structlog import getLogger, ShinnyLoggerAdapter
 
 from tqsdk.constants import FUTURE_EXCHANGES, SPOT_EXCHANGES, KQ_EXCHANGES, KQD_EXCHANGES, STOCK_EXCHANGES
 from tqsdk.__version__ import __version__
@@ -57,7 +56,7 @@ class TqAuth(object):
         self._expire_datetime = None
         self._expire_days_left = None
         self._product_type = None
-        self._logger = ShinnyLoggerAdapter(logging.getLogger("TqApi.TqAuth"), headers=self._base_headers, grants=self._grants)
+        self._logger = ShinnyLoggerAdapter(getLogger("TqApi.TqAuth"), headers=self._base_headers, grants=self._grants)
 
     @property
     def _base_headers(self):
@@ -192,8 +191,8 @@ class TqAuth(object):
             raise Exception(f"调用名称服务失败: {response.status_code}, {response.content}")
 
     def _has_feature(self, feature):
-        if self._mode == "bt" and feature in ["futr", "sec", "lmt_idx"]:
-            # 在回测模式中所有用户都有 futr sec lmt_idx 权限
+        if self._mode == "bt" and feature in ["futr", "lmt_idx"]:
+            # 在回测模式中所有用户都有 futr lmt_idx 权限
             return True
         return feature in self._grants["features"]
 

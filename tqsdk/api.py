@@ -39,7 +39,7 @@ from packaging import version
 import numpy as np
 import psutil
 from sgqlc.operation import Operation
-from shinny_structlog import ShinnyLoggerAdapter, JSONFormatter
+from tqsdk._structlog import getLogger, ShinnyLoggerAdapter, JSONFormatter
 
 import pandas as pd
 import requests
@@ -223,7 +223,7 @@ class TqApi(TqBaseApi):
         from tqsdk import changelog_notification
 
         # 初始化 logger
-        self._logger = logging.getLogger("TqApi")
+        self._logger = getLogger("TqApi")
         self._logger.setLevel(logging.DEBUG)
         self.disable_print = disable_print
 
@@ -886,7 +886,7 @@ class TqApi(TqBaseApi):
         """
         获取指定时间段内的 K 线序列，TqSdk 会缓存已经下载过的合约，提升代码执行效率、节约请求流量。
 
-        本接口仅限专业版用户使用，如需购买专业版或者申请试用，请访问 https://www.shinnytech.com/tqsdk-buy/。
+        本接口仅限专业版用户使用，详情请见 `专业版购买页面 <https://www.shinnytech.com/tqsdk-buy/>`_。
 
         该函数返回的对象不会更新，不建议在循环内调用该方法。
 
@@ -957,7 +957,7 @@ class TqApi(TqBaseApi):
         """
         获取指定时间段内的 tick 序列，TqSdk 会缓存已经下载过的合约，提升代码执行效率、节约请求流量。
 
-        本接口仅限专业版用户使用，如需购买专业版或者申请试用，请访问 https://www.shinnytech.com/tqsdk-buy/。
+        本接口仅限专业版用户使用，详情请见 `专业版购买页面 <https://www.shinnytech.com/tqsdk-buy/>`_。
 
         该函数返回的对象不会更新，不建议在循环内调用该方法。
 
@@ -1022,7 +1022,7 @@ class TqApi(TqBaseApi):
             raise Exception(f"不支持在协程中调用 {call_func} 接口")
         if not self._auth._has_feature("tq_dl"):
             raise Exception(
-                f"{call_func} 数据获取方式仅限专业版用户使用，如需购买专业版或者申请试用，请访问 https://www.shinnytech.com/tqsdk-buy/")
+                f"{call_func} 数据获取方式仅限专业版用户使用，如需购买专业版，请访问 https://www.shinnytech.com/tqsdk-buy/")
         if self._backtest:
             raise Exception(f"不支持在回测中调用 {call_func} 接口")
         dur_nano = duration_seconds * 1000000000
@@ -1166,7 +1166,7 @@ class TqApi(TqBaseApi):
 
         """
         if not self._auth._has_feature("tq_lc_rk"):
-            raise Exception("本地风控功能仅限专业版用户使用，如需购买专业版或者申请试用，请访问 https://www.shinnytech.com/tqsdk-buy/")
+            raise Exception("本地风控功能仅限专业版用户使用，如需购买专业版，请访问 https://www.shinnytech.com/tqsdk-buy/")
         if not isinstance(rule, TqRiskRule):
             raise Exception("传入参数对象必须是 TqRiskRule 的类型")
         self._risk_manager.append(rule)
@@ -1186,20 +1186,31 @@ class TqApi(TqBaseApi):
     # ----------------------------------------------------------------------
     def get_settlement_info(self, trading_day: int, account: Optional[UnionTradeable] = None):
         """
-        查询结算单信息
+        查询期货账户在指定交易日的结算单原文。
+
         此接口主要用于非实时交易场景，不建议与交易接口同时使用。
+
         Args:
-            account (TqAccount): [可选]指定发送下单指令的账户实例, 多账户模式下，该参数必须指定
             trading_day (int): 指定查询的交易日，格式为 YYYYMMDD
-        
+
+            account (TqAccount): [可选] 要查询的期货账户实例。多账户模式下必须指定。
+
         Returns:
-            str: 结算单信息
-            
-        Examples:
-            >>> from tqsdk.lib import parse_settlement_info
-            >>> raw_str = api.get_settlement_info(trading_day=20261123) # 获取交易所原始结算单信息
-            >>> parsed_dict = parse_settlement_info(raw_str) # 解析结算单的资金持仓和成交
-        
+            str: 结算单原文，可用 :py:func:`~tqsdk.lib.parse_settlement_info` 提取资金、成交和持仓。
+
+        Example::
+
+            from tqsdk import TqAccount, TqApi, TqAuth
+            from tqsdk.lib import parse_settlement_info
+
+            account = TqAccount("期货公司名称", "期货资金账号", "期货交易密码")
+            with TqApi(account=account, auth=TqAuth("快期账户", "快期密码")) as api:
+                raw = api.get_settlement_info(trading_day=20261123)  # 换成要查询的交易日
+                statement = parse_settlement_info(raw)
+                if statement:
+                    print("成交笔数", len(statement["trades"]))
+                else:
+                    print("该交易日未返回结算单")
         """
         if type(trading_day) is not int:
             raise Exception("trading_day 参数必须是 int")

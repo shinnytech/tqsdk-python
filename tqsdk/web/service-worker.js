@@ -14,7 +14,7 @@
 importScripts("https://storage.googleapis.com/workbox-cdn/releases/4.3.1/workbox-sw.js");
 
 importScripts(
-  "web/precache-manifest.e0a39955217dd8d48009d279f9cb7d0b.js"
+  "web/precache-manifest.1c954b4c42b2e3a8d911af7103bf31c0.js"
 );
 
 workbox.core.setCacheNameDetails({prefix: "tqsdk-python-web"});

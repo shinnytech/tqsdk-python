@@ -39,7 +39,7 @@ Use for:
 
 Characteristics:
 
-- remote simulated account behavior
+- SSE/SZSE ETF options are supported from 3.10.5. Use the [account matrix](account-type-matrix.md) for account selection and permissions.
 - requires `auth=TqAuth(...)`
 
 ### `TqSimStock`
@@ -104,7 +104,7 @@ Important boundaries:
 
 Stock backtest boundaries:
 
-- use `TqSimStock()` for stock backtest
+- Use `TqSimStock()` for stock backtests. On `master` after the 3.10.6 tag, stock data and trading in backtests require the securities grant (`sec`). The 3.10.6 release itself still grants `sec` automatically in backtest mode. Check the installed revision when diagnosing a permission error.
 - stock backtest does not use `TargetPosTask`
 - if the user wants both futures and stock in one backtest, use `TqMultiAccount([TqSim(), TqSimStock()])`
 

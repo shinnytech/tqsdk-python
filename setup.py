@@ -8,7 +8,7 @@ with open("README.md", mode="r", encoding='utf-8') as fh:
 
 setuptools.setup(
     name='tqsdk',
-    version="3.10.6",
+    version="3.10.7",
     description='TianQin SDK',
     author='TianQin',
     author_email='tianqincn@gmail.com',
@@ -18,7 +18,7 @@ setuptools.setup(
     packages=setuptools.find_packages(exclude=["tqsdk.test", "tqsdk.test.*"]),
     python_requires='>=3.9',
     install_requires=["websockets>=10.1", "requests", "numpy", "pandas>=1.1.0,<3.1", "scipy", "simplejson", "aiohttp",
-                      "certifi", "pyjwt", "psutil>=5.9.6", "shinny_structlog", "sgqlc", "filelock", "tqsdk_ctpse>=1.2.1", "tqsdk_sm",
+                      "certifi", "pyjwt", "psutil>=5.9.6", "sgqlc", "filelock", "tqsdk_ctpse>=1.2.1", "tqsdk_sm",
                       "packaging"],
     classifiers=[
         "Programming Language :: Python :: 3",

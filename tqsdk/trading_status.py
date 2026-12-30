@@ -3,7 +3,7 @@
 __author__ = 'mayanqiong'
 
 import math
-from shinny_structlog import ShinnyLoggerAdapter
+from tqsdk._structlog import ShinnyLoggerAdapter
 
 from tqsdk.baseModule import TqModule
 from tqsdk.channel import TqChan

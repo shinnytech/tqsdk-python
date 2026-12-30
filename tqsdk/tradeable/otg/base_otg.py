@@ -7,7 +7,7 @@ import base64
 from urllib.parse import urlparse
 from typing import Any, Dict, Optional
 
-from shinny_structlog import ShinnyLoggerAdapter
+from tqsdk._structlog import ShinnyLoggerAdapter
 
 from tqsdk.tradeable.mixin import FutureMixin, StockMixin
 from tqsdk.tradeable.tradeable import Tradeable

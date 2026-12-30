@@ -9,6 +9,7 @@
 ## Table Of Contents
 
 - Core getters
+- Historical futures settlement statements
 - Futures and stock objects
 - Funds, positions, orders, trades
 - Common field subsets
@@ -27,6 +28,26 @@ Read [scenario-and-margin.md](scenario-and-margin.md) for `TqScenario`, real-acc
 - `api.get_trade(trade_id=None, account=None)`
 
 These all return live references that refresh during `wait_update()`.
+
+## Historical Futures Settlement Statements
+
+“当前还有多少可用资金”读 `get_account().available`。“某交易日结算后的客户权益”读结算单。用户已有原文时，直接从下面的本地解析示例开始。
+
+From 3.10.6, use `api.get_settlement_info(trading_day=20261123, account=broker)` for a broker's end-of-day statement. Supply the requested trading day as an integer in YYYYMMDD format. The query requires a `TqAccount` and an explicit `account=` in multi-account mode. Run it synchronously outside the trading loop. Backtest mode and calls from a running SDK event loop are unsupported. A timeout raises `TqTimeoutError`.
+
+The query returns statement text. If the user already has that text, parse it locally without opening an API session. This example reads customer equity from a UTF-8 statement.
+
+```python
+from pathlib import Path
+from tqsdk.lib import parse_settlement_info
+
+raw = Path("结算单.txt").read_text(encoding="utf-8")
+statement = parse_settlement_info(raw)
+if statement:
+    print(statement["trading_day"], statement["account"]["client_equity"])
+```
+
+Blank text yields `{}`. Otherwise, `account` contains funds, `trades` contains fills and `positions` contains position summaries. Values read from the text are strings. Check for missing fund values (`None`) before numeric conversion. Missing trade or position tables yield empty lists. Malformed required fields or rows raise `SettlementInfoParseError` from `tqsdk.lib`.
 
 ## Futures And Stock Objects
 
@@ -106,34 +127,23 @@ Trade:
 
 ## Multi-Account Patterns
 
-API-based setup fragment (requires the user-selected live account credentials; close this API after the task):
+This read-only example selects Quick simulation from a session containing two simulation accounts. For a broker account, pass the corresponding `TqAccount` instance to the same getters.
 
 ```python
-from tqsdk import TqApi, TqAuth, TqAccount, TqKq, TqMultiAccount
-
 import os
+from tqsdk import TqApi, TqAuth, TqKq, TqMultiAccount, TqSim
 
-real_acc = TqAccount(os.environ["TQ_BROKER_ID"], os.environ["TQ_ACCOUNT_ID"], os.environ["TQ_ACCOUNT_PASSWORD"])
-sim_acc = TqKq()
-
-api = TqApi(TqMultiAccount([real_acc, sim_acc]), auth=TqAuth("快期账户", "账户密码"))
-account_info = api.get_account(account=sim_acc)
-symbol = api.get_quote("KQ.m@DCE.m").underlying_symbol
-if not symbol:
-    raise RuntimeError("尚未获取到主连标的合约")
-position = api.get_position(symbol, account=sim_acc)
-orders = api.get_order(account=sim_acc)
-trades = api.get_trade(account=sim_acc)
+quick = TqKq()
+auth = TqAuth(os.environ["TQ_AUTH_USER"], os.environ["TQ_AUTH_PASSWORD"])
+with TqApi(TqMultiAccount([TqSim(), quick]), auth=auth) as api:
+    funds = api.get_account(account=quick)
+    positions = api.get_position(account=quick)
+    orders = api.get_order(account=quick)
+    trades = api.get_trade(account=quick)
+    print(funds.balance, funds.available, len(positions), len(orders), len(trades))
 ```
 
-Account-object pattern:
-
-```python
-account_info = sim_acc.get_account()
-position = sim_acc.get_position(symbol)
-orders = sim_acc.get_order()
-trades = sim_acc.get_trade()
-```
+Inside the same session, `quick.get_account()`, `quick.get_position()`, `quick.get_order()` and `quick.get_trade()` select the same account.
 
 ## Repository Sources
 

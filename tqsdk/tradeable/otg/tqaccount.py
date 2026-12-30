@@ -3,12 +3,12 @@
 __author__ = 'yanqiong'
 
 import hashlib
-import logging
 import uuid
 from typing import Optional
 
 from tqsdk_ctpse import get_system_info, TqCTPSEUnsupportedPlatform
 
+from tqsdk._structlog import getLogger
 from tqsdk.tradeable.otg.base_otg import BaseOtg
 from tqsdk.tradeable.mixin import FutureMixin
 
@@ -74,10 +74,10 @@ class TqAccount(BaseOtg, FutureMixin):
         try:
             return get_system_info()
         except TqCTPSEUnsupportedPlatform as e:
-            logging.getLogger("TqApi.TqAccount").debug("ctpse error", error="不支持该平台", platform=e.platform)
+            getLogger("TqApi.TqAccount").debug("ctpse error", error="不支持该平台", platform=e.platform)
         except Exception as e:
             self._api._print(f"采集穿透式监管客户端信息失败: {e}", level="ERROR")
-            logging.getLogger("TqApi.TqAccount").error("ctpse error", error=e)
+            getLogger("TqApi.TqAccount").error("ctpse error", error=e)
         return ""
 
     async def _send_login_pack(self):

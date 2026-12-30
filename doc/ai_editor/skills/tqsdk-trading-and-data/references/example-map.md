@@ -6,7 +6,13 @@ Use this file when you need a concrete repository example or doc page before wri
 
 The ZIP contains this skill, not a full SDK checkout. Paths below are source pointers, not files guaranteed to exist in the user's project. Do not request a private repository or repeatedly search missing directories.
 
-- Inspect the installed package using `tqsdk.__file__`, relevant docstrings and `inspect.signature(...)` with the selected project interpreter.
+- To check if the installed SDK accepts a parameter, run this in the project interpreter. It only imports the package and inspects the signature.
+
+  ```console
+  python -c "import inspect, tqsdk; print(tqsdk.__version__); print(inspect.signature(tqsdk.TqApi.insert_order))"
+  ```
+
+  A chat-only assistant can give this command to the user when the installed version matters.
 - For documentation use [TqSdk API reference](https://doc.shinnytech.com/tqsdk/latest/reference/index.html), [quickstart](https://doc.shinnytech.com/tqsdk/latest/quickstart.html), and [usage guide](https://doc.shinnytech.com/tqsdk/latest/usage/index.html).
 - Public source is at [shinnytech/tqsdk-python](https://github.com/shinnytech/tqsdk-python). Match the user's SDK version before relying on a new parameter or behavior. Internal design/test pointers may not exist in the public release; public APIs and installed source remain the authority for that environment.
 - Adapt historical example symbols and dates to the task; do not copy an expired contract into a current-market program.
